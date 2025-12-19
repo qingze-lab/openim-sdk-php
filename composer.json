@@ -3,7 +3,7 @@
 	"description": "OpenIM REST API PHP SDK with token management, retryable HTTP, and domain services.",
 	"type": "library",
 	"license": "MIT",
-	"homepage": "https://github.com/qingze-lab/openim-php-sdk",
+	"homepage": "https://github.com/qingze-lab/openim-sdk-php",
 	"keywords": [
 		"openim",
 		"im",
