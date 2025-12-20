@@ -55,6 +55,16 @@ final class OpenImConfig
     private LoggerInterface $logger;
 
     /**
+     * @var string 路径前缀模式：auto|always|never
+     */
+    private string $apiPrefixMode = 'auto';
+
+    /**
+     * @var string 路径前缀值，默认 /api
+     */
+    private string $apiPrefixValue = '/api';
+
+    /**
      * OpenImConfig constructor.
      *
      * @param string $baseUrl        OpenIM Server API 地址
@@ -91,6 +101,121 @@ final class OpenImConfig
     public function getBaseUrl(): string
     {
         return $this->baseUrl;
+    }
+
+    /**
+     * 设置路径前缀模式。
+     *
+     * @param string $mode 模式：auto|always|never
+     * @return void
+     */
+    public function setApiPrefixMode(string $mode): void
+    {
+        $mode = strtolower($mode);
+        if (!in_array($mode, ['auto', 'always', 'never'], true)) {
+            $mode = 'auto';
+        }
+        $this->apiPrefixMode = $mode;
+    }
+
+    /**
+     * 获取路径前缀模式。
+     *
+     * @return string
+     */
+    public function getApiPrefixMode(): string
+    {
+        return $this->apiPrefixMode;
+    }
+
+    /**
+     * 设置路径前缀值。
+     *
+     * @param string $prefix 路径前缀值（例如 /api 或 /v1）
+     * @return void
+     */
+    public function setApiPrefixValue(string $prefix): void
+    {
+        $prefix               = '/' . ltrim($prefix, '/');
+        $this->apiPrefixValue = rtrim($prefix, '/');
+    }
+
+    /**
+     * 获取路径前缀值。
+     *
+     * @return string
+     */
+    public function getApiPrefixValue(): string
+    {
+        return $this->apiPrefixValue;
+    }
+
+    /**
+     * 自动判断是否需要加路径前缀。
+     *
+     * @return bool
+     */
+    public function shouldAddApiPrefix(): bool
+    {
+        $info = parse_url($this->baseUrl);
+        $host = isset($info['host']) ? (string) $info['host'] : '';
+        $port = isset($info['port']) ? (int) $info['port'] : 0;
+
+        if ($this->apiPrefixMode === 'always') {
+            return true;
+        }
+        if ($this->apiPrefixMode === 'never') {
+            return false;
+        }
+
+        if ($port > 0) {
+            return false;
+        }
+        if ($host === 'localhost') {
+            return false;
+        }
+        if ($this->isIpAddress($host)) {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * 为业务相对路径按策略安全加前缀。
+     *
+     * @param string $path 相对路径（以 / 开头）
+     * @return string
+     */
+    public function withApiPrefix(string $path): string
+    {
+        $path = '/' . ltrim($path, '/');
+        if (!$this->shouldAddApiPrefix()) {
+            return $path;
+        }
+        $prefix = $this->apiPrefixValue;
+        if (str_starts_with($path, $prefix . '/')
+            || $path === $prefix
+            || $path === $prefix . '/') {
+            return $path;
+        }
+        return $prefix . $path;
+    }
+
+    /**
+     * 判断主机名是否为 IPv4/IPv6 地址。
+     *
+     * @param string $host 主机名
+     * @return bool
+     */
+    private function isIpAddress(string $host): bool
+    {
+        if ($host === '') {
+            return false;
+        }
+        if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
+            return true;
+        }
+        return false;
     }
 
     /**

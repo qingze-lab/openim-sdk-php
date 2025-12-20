@@ -55,6 +55,7 @@ final class GuzzleHttpClient implements HttpClientInterface
      */
     public function postJson(string $url, array $body = [], array $headers = []): array
     {
+        $url = $this->config->withApiPrefix($url);
         $attempts = 0;
         $max      = max(1, $this->config->getRetryMaxAttempts());
         $delay    = max(0, $this->config->getRetryDelayMs());
@@ -72,17 +73,18 @@ final class GuzzleHttpClient implements HttpClientInterface
                     'headers' => $headers,
                 ]);
                 $status   = $response->getStatusCode();
-                $decoded  = $this->decodeResponse((string) $response->getBody(), $status, $url);
+                if ($status >= 500 && $attempts < $max) {
+                    usleep($delay * 1000);
+                    continue;
+                }
+                $decoded = $this->decodeResponse((string) $response->getBody(), $status, $url);
                 $this->config->getLogger()->info('OpenIm HTTP Response', [
                     'method'   => 'POST',
                     'url'      => $url,
                     'status'   => $status,
                     'response' => $decoded,
                 ]);
-                if ($status >= 500 && $attempts < $max) {
-                    usleep($delay * 1000);
-                    continue;
-                }
+
                 return $decoded;
             } catch (GuzzleException $e) {
                 $this->config->getLogger()->error('OpenIm HTTP Exception', [
@@ -110,6 +112,7 @@ final class GuzzleHttpClient implements HttpClientInterface
      */
     public function getJson(string $url, array $query = [], array $headers = []): array
     {
+        $url = $this->config->withApiPrefix($url);
         $attempts = 0;
         $max      = max(1, $this->config->getRetryMaxAttempts());
         $delay    = max(0, $this->config->getRetryDelayMs());
@@ -127,17 +130,18 @@ final class GuzzleHttpClient implements HttpClientInterface
                     'headers' => $headers,
                 ]);
                 $status   = $response->getStatusCode();
-                $decoded  = $this->decodeResponse((string) $response->getBody(), $status, $url);
+                if ($status >= 500 && $attempts < $max) {
+                    usleep($delay * 1000);
+                    continue;
+                }
+                $decoded = $this->decodeResponse((string) $response->getBody(), $status, $url);
                 $this->config->getLogger()->info('OpenIm HTTP Response', [
                     'method'   => 'GET',
                     'url'      => $url,
                     'status'   => $status,
                     'response' => $decoded,
                 ]);
-                if ($status >= 500 && $attempts < $max) {
-                    usleep($delay * 1000);
-                    continue;
-                }
+
                 return $decoded;
             } catch (GuzzleException $e) {
                 $this->config->getLogger()->error('OpenIm HTTP Exception', [

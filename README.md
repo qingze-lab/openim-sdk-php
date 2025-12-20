@@ -92,12 +92,35 @@ $client = new OpenIMClient(new OpenIMConfig('http://localhost:10002', 'imAdmin',
 **配置说明**
 - `OpenIMConfig` 构造参数：
   - `baseUrl` OpenIM API 地址
-  - `adminUserId` 管理员用户 ID（如 `imAdmin`）
+  - `adminUserId` 管理员用户 ID（如 `imAdmin`)
   - `adminSecret` 管理员鉴权凭证
   - `timeout` 请求超时（秒），默认 5.0
   - `connectTimeout` 连接超时（秒），默认 2.0
   - `retryMaxAttempts` 最大重试次数，默认 3
   - `retryDelayMs` 重试间隔毫秒，默认 200
+
+**API 路径前缀策略**
+- 默认自动模式（`auto`）：当 `baseUrl` 为端口/IP/localhost（如 `http://localhost:10002`、`http://127.0.0.1:10002`），业务路径不加 `/api`；当为域名（如 `https://im.example.com`），业务路径自动加 `/api`。
+- 显式覆盖：
+  - 始终加：`$config->setApiPrefixMode('always')`
+  - 始终不加：`$config->setApiPrefixMode('never')`
+  - 自定义前缀值：`$config->setApiPrefixValue('/v1')`
+```php
+// 自动模式（默认）
+$config = new OpenImConfig('http://localhost:10002', 'imAdmin', 'openIM123'); // 不加 /api
+$client = new OpenIMClient($config, new ArrayCache());
+
+// 域名自动加 /api
+$config = new OpenImConfig('https://im.example.com', 'imAdmin', 'openIM123'); // 自动加 /api
+$client = new OpenIMClient($config, new ArrayCache());
+
+// 显式覆盖：始终加
+$config = new OpenImConfig('http://localhost:10002', 'imAdmin', 'openIM123');
+$config->setApiPrefixMode('always'); // 强制加 /api
+
+// 自定义前缀
+$config->setApiPrefixValue('/v1'); // 路径将以 /v1 开头
+```
 
 **测试**
 - `composer install`

@@ -54,11 +54,10 @@ final class UserService extends AbstractService
     public function accountCheck(array $userIds): array
     {
         $body = [
-            'checkUserIDList' => $userIds,
+            'checkUserIDs' => $userIds,
         ];
 
-        // 管理员接口路径
-        return $this->post('/manager/account_check', $body);
+        return $this->post('/user/account_check', $body);
     }
 
     /**
