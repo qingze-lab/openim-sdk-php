@@ -3,6 +3,9 @@ declare(strict_types = 1);
 
 namespace QingzeLab\OpenIM\Config;
 
+use QingzeLab\OpenIM\Log\LoggerInterface;
+use QingzeLab\OpenIM\Log\NullLogger;
+
 /**
  * Class OpenImConfig
  *
@@ -47,6 +50,11 @@ final class OpenImConfig
     private int $retryDelayMs;
 
     /**
+     * @var LoggerInterface 日志器
+     */
+    private LoggerInterface $logger;
+
+    /**
      * OpenImConfig constructor.
      *
      * @param string $baseUrl        OpenIM Server API 地址
@@ -72,6 +80,7 @@ final class OpenImConfig
         $this->connectTimeout   = $connectTimeout;
         $this->retryMaxAttempts = $retryMaxAttempts;
         $this->retryDelayMs     = $retryDelayMs;
+        $this->logger           = new NullLogger();
     }
 
     /**
@@ -142,5 +151,27 @@ final class OpenImConfig
     public function getRetryDelayMs(): int
     {
         return $this->retryDelayMs;
+    }
+
+    /**
+     * 获取日志器。
+     *
+     * @return LoggerInterface
+     */
+    public function getLogger(): LoggerInterface
+    {
+        return $this->logger;
+    }
+
+    /**
+     * 设置日志器。
+     *
+     * @param LoggerInterface $logger Logger 实例
+     *
+     * @return void
+     */
+    public function setLogger(LoggerInterface $logger): void
+    {
+        $this->logger = $logger;
     }
 }

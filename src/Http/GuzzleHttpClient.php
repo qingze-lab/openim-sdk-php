@@ -8,6 +8,7 @@ use GuzzleHttp\Exception\GuzzleException;
 use JsonException;
 use QingzeLab\OpenIM\Config\OpenImConfig;
 use QingzeLab\OpenIM\Exception\HttpException;
+use QingzeLab\OpenIM\Log\LoggerInterface;
 
 /**
  * Class GuzzleHttpClient
@@ -58,6 +59,12 @@ final class GuzzleHttpClient implements HttpClientInterface
         $attempts = 0;
         $max      = max(1, $this->config->getRetryMaxAttempts());
         $delay    = max(0, $this->config->getRetryDelayMs());
+        $this->config->getLogger()->info('HTTP Request', [
+            'method'  => 'POST',
+            'url'     => $url,
+            'headers' => $this->maskHeaders($headers),
+            'params'  => $body,
+        ]);
         do {
             $attempts++;
             try {
@@ -67,12 +74,24 @@ final class GuzzleHttpClient implements HttpClientInterface
                 ]);
                 $status   = $response->getStatusCode();
                 $decoded  = $this->decodeResponse((string) $response->getBody(), $status, $url);
+                $this->config->getLogger()->info('HTTP Response', [
+                    'method'   => 'POST',
+                    'url'      => $url,
+                    'status'   => $status,
+                    'response' => $decoded,
+                ]);
                 if ($status >= 500 && $attempts < $max) {
                     usleep($delay * 1000);
                     continue;
                 }
                 return $decoded;
             } catch (GuzzleException $e) {
+                $this->config->getLogger()->error('HTTP Exception', [
+                    'method'  => 'POST',
+                    'url'     => $url,
+                    'attempt' => $attempts,
+                    'error'   => $e->getMessage(),
+                ]);
                 if ($attempts < $max) {
                     usleep($delay * 1000);
                     continue;
@@ -95,6 +114,12 @@ final class GuzzleHttpClient implements HttpClientInterface
         $attempts = 0;
         $max      = max(1, $this->config->getRetryMaxAttempts());
         $delay    = max(0, $this->config->getRetryDelayMs());
+        $this->config->getLogger()->info('HTTP Request', [
+            'method'  => 'GET',
+            'url'     => $url,
+            'headers' => $this->maskHeaders($headers),
+            'params'  => $query,
+        ]);
         do {
             $attempts++;
             try {
@@ -104,12 +129,24 @@ final class GuzzleHttpClient implements HttpClientInterface
                 ]);
                 $status   = $response->getStatusCode();
                 $decoded  = $this->decodeResponse((string) $response->getBody(), $status, $url);
+                $this->config->getLogger()->info('HTTP Response', [
+                    'method'   => 'GET',
+                    'url'      => $url,
+                    'status'   => $status,
+                    'response' => $decoded,
+                ]);
                 if ($status >= 500 && $attempts < $max) {
                     usleep($delay * 1000);
                     continue;
                 }
                 return $decoded;
             } catch (GuzzleException $e) {
+                $this->config->getLogger()->error('HTTP Exception', [
+                    'method'  => 'GET',
+                    'url'     => $url,
+                    'attempt' => $attempts,
+                    'error'   => $e->getMessage(),
+                ]);
                 if ($attempts < $max) {
                     usleep($delay * 1000);
                     continue;
@@ -158,5 +195,41 @@ final class GuzzleHttpClient implements HttpClientInterface
         }
 
         return $decoded ?? [];
+    }
+
+    /**
+     * 屏蔽敏感请求头（如 token）。
+     *
+     * @param array<string, mixed> $headers 原始请求头
+     *
+     * @return array<string, mixed> 处理后的请求头
+     */
+    private function maskHeaders(array $headers): array
+    {
+        $masked = [];
+        foreach ($headers as $k => $v) {
+            if (is_string($k) && strtolower($k) === 'token' && is_string($v)) {
+                $masked[$k] = $this->maskSecret($v);
+            } else {
+                $masked[$k] = $v;
+            }
+        }
+        return $masked;
+    }
+
+    /**
+     * 对敏感信息进行掩码。
+     *
+     * @param string $secret 敏感串
+     *
+     * @return string 掩码后的串
+     */
+    private function maskSecret(string $secret): string
+    {
+        $len = strlen($secret);
+        if ($len <= 6) {
+            return str_repeat('*', $len);
+        }
+        return substr($secret, 0, 3) . str_repeat('*', max(0, $len - 7)) . substr($secret, -4);
     }
 }
