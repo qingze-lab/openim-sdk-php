@@ -8,7 +8,6 @@ use GuzzleHttp\Exception\GuzzleException;
 use JsonException;
 use QingzeLab\OpenIM\Config\OpenImConfig;
 use QingzeLab\OpenIM\Exception\HttpException;
-use QingzeLab\OpenIM\Log\LoggerInterface;
 
 /**
  * Class GuzzleHttpClient
@@ -59,7 +58,7 @@ final class GuzzleHttpClient implements HttpClientInterface
         $attempts = 0;
         $max      = max(1, $this->config->getRetryMaxAttempts());
         $delay    = max(0, $this->config->getRetryDelayMs());
-        $this->config->getLogger()->info('HTTP Request', [
+        $this->config->getLogger()->info('OpenIm HTTP Request', [
             'method'  => 'POST',
             'url'     => $url,
             'headers' => $this->maskHeaders($headers),
@@ -74,7 +73,7 @@ final class GuzzleHttpClient implements HttpClientInterface
                 ]);
                 $status   = $response->getStatusCode();
                 $decoded  = $this->decodeResponse((string) $response->getBody(), $status, $url);
-                $this->config->getLogger()->info('HTTP Response', [
+                $this->config->getLogger()->info('OpenIm HTTP Response', [
                     'method'   => 'POST',
                     'url'      => $url,
                     'status'   => $status,
@@ -86,7 +85,7 @@ final class GuzzleHttpClient implements HttpClientInterface
                 }
                 return $decoded;
             } catch (GuzzleException $e) {
-                $this->config->getLogger()->error('HTTP Exception', [
+                $this->config->getLogger()->error('OpenIm HTTP Exception', [
                     'method'  => 'POST',
                     'url'     => $url,
                     'attempt' => $attempts,
@@ -114,7 +113,7 @@ final class GuzzleHttpClient implements HttpClientInterface
         $attempts = 0;
         $max      = max(1, $this->config->getRetryMaxAttempts());
         $delay    = max(0, $this->config->getRetryDelayMs());
-        $this->config->getLogger()->info('HTTP Request', [
+        $this->config->getLogger()->info('OpenIm HTTP Request', [
             'method'  => 'GET',
             'url'     => $url,
             'headers' => $this->maskHeaders($headers),
@@ -129,7 +128,7 @@ final class GuzzleHttpClient implements HttpClientInterface
                 ]);
                 $status   = $response->getStatusCode();
                 $decoded  = $this->decodeResponse((string) $response->getBody(), $status, $url);
-                $this->config->getLogger()->info('HTTP Response', [
+                $this->config->getLogger()->info('OpenIm HTTP Response', [
                     'method'   => 'GET',
                     'url'      => $url,
                     'status'   => $status,
@@ -141,7 +140,7 @@ final class GuzzleHttpClient implements HttpClientInterface
                 }
                 return $decoded;
             } catch (GuzzleException $e) {
-                $this->config->getLogger()->error('HTTP Exception', [
+                $this->config->getLogger()->error('OpenIm HTTP Exception', [
                     'method'  => 'GET',
                     'url'     => $url,
                     'attempt' => $attempts,
@@ -210,7 +209,8 @@ final class GuzzleHttpClient implements HttpClientInterface
         foreach ($headers as $k => $v) {
             if (is_string($k) && strtolower($k) === 'token' && is_string($v)) {
                 $masked[$k] = $this->maskSecret($v);
-            } else {
+            }
+            else {
                 $masked[$k] = $v;
             }
         }

@@ -43,6 +43,25 @@ final class UserService extends AbstractService
     }
 
     /**
+     * 查询一组用户是否已在 OpenIM 中注册。
+     * 返回结果中每个用户包含 `userID` 与 `accountStatus`：
+     * - accountStatus = 1：已注册
+     * - accountStatus = 0：未注册
+     *
+     * @param array<int, string> $userIds 待检查的用户ID列表
+     * @return array<string, mixed>
+     */
+    public function accountCheck(array $userIds): array
+    {
+        $body = [
+            'checkUserIDList' => $userIds,
+        ];
+
+        // 管理员接口路径
+        return $this->post('/manager/account_check', $body);
+    }
+
+    /**
      * 用户通过 AppServer 完成账号注册后，AppServer 再调用此接口导入 IM 以实现账号打通。
      *
      * @param array $fields

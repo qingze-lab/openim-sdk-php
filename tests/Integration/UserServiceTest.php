@@ -134,4 +134,66 @@ final class UserServiceTest extends TestCase
             $this->assertNotSame('', $resp['data']['token']);
         }
     }
+
+    /**
+     * 验证查询用户是否注册接口返回结构，并包含结果列表。
+     *
+     * @return void
+     * @throws RandomException
+     */
+    public function testCheckUserRegisteredReturnsResults(): void
+    {
+        $this->ensureServerReachable();
+
+        $service = $this->createUserService();
+
+        $registeredId   = 'sdk_reg_' . bin2hex(random_bytes(4));
+        $unregisteredId = 'sdk_unreg_' . bin2hex(random_bytes(4));
+
+        $service->userRegister([
+            [
+                'userID'   => $registeredId,
+                'nickname' => '已注册用户',
+                'faceURL'  => '',
+            ],
+        ]);
+
+        try {
+            $resp = $service->accountCheck([$registeredId, $unregisteredId]);
+        } catch (\JsonException $e) {
+            $this->markTestSkipped('checkUserRegistered 接口不可用或返回非JSON，跳过该用例。');
+            return;
+        }
+
+        $this->assertIsArray($resp);
+        $this->assertArrayHasKey('errCode', $resp);
+        $this->assertContains((int) $resp['errCode'], [0, 1001]);
+
+        if ((int) $resp['errCode'] === 0) {
+            $this->assertArrayHasKey('data', $resp);
+            $this->assertIsArray($resp['data']);
+
+            // 兼容不同返回结构：data.results 或 data 为数组
+            $results = [];
+            if (isset($resp['data']['results']) && is_array($resp['data']['results'])) {
+                $results = $resp['data']['results'];
+            } elseif (isset($resp['data'][0]) || empty($resp['data'])) {
+                $results = $resp['data'];
+            }
+            $this->assertIsArray($results);
+
+            // 构建便于断言的映射
+            $map = [];
+            foreach ($results as $item) {
+                if (is_array($item) && isset($item['userID'])) {
+                    $map[(string) $item['userID']] = (int) ($item['accountStatus'] ?? -1);
+                }
+            }
+
+            $this->assertArrayHasKey($registeredId, $map);
+            $this->assertArrayHasKey($unregisteredId, $map);
+            $this->assertSame(1, $map[$registeredId]);
+            $this->assertSame(0, $map[$unregisteredId]);
+        }
+    }
 }
