@@ -14,7 +14,6 @@ use QingzeLab\OpenIM\Message\Content\TextContent;
 use QingzeLab\OpenIM\Message\Content\VideoContent;
 use QingzeLab\OpenIM\Message\ContentType;
 use QingzeLab\OpenIM\Message\MessagePayload;
-use Random\RandomException;
 
 /**
  * Class MessageService
@@ -54,7 +53,6 @@ final class MessageService extends AbstractService
      * @param array<string, mixed> $content
      * @param array<string, mixed> $opts
      * @return array<string, mixed>
-     * @throws RandomException
      */
     public function sendSingle(string $sendID, string $recvID, ContentType $type, array $content, array $opts = []): array
     {
@@ -71,7 +69,6 @@ final class MessageService extends AbstractService
      * @param array<string, mixed> $content
      * @param array<string, mixed> $opts
      * @return array<string, mixed>
-     * @throws RandomException
      */
     public function sendGroup(string $sendID, string $groupID, ContentType $type, array $content, array $opts = []): array
     {
@@ -87,7 +84,6 @@ final class MessageService extends AbstractService
      * @param TextContent $content
      * @param array       $opts
      * @return array<string, mixed>
-     * @throws RandomException
      */
     public function sendTextSingle(string $sendID, string $recvID, TextContent $content, array $opts = []): array
     {
@@ -102,7 +98,6 @@ final class MessageService extends AbstractService
      * @param TextContent $content
      * @param array       $opts
      * @return array<string, mixed>
-     * @throws RandomException
      */
     public function sendTextGroup(string $sendID, string $groupID, TextContent $content, array $opts = []): array
     {
@@ -117,7 +112,6 @@ final class MessageService extends AbstractService
      * @param ImageContent $content
      * @param array        $opts
      * @return array<string, mixed>
-     * @throws RandomException
      */
     public function sendImageSingle(string $sendID, string $recvID, ImageContent $content, array $opts = []): array
     {
@@ -132,7 +126,6 @@ final class MessageService extends AbstractService
      * @param ImageContent $content
      * @param array        $opts
      * @return array<string, mixed>
-     * @throws RandomException
      */
     public function sendImageGroup(string $sendID, string $groupID, ImageContent $content, array $opts = []): array
     {
@@ -147,7 +140,6 @@ final class MessageService extends AbstractService
      * @param SoundContent $content
      * @param array        $opts
      * @return array<string, mixed>
-     * @throws RandomException
      */
     public function sendSoundSingle(string $sendID, string $recvID, SoundContent $content, array $opts = []): array
     {
@@ -162,7 +154,6 @@ final class MessageService extends AbstractService
      * @param VideoContent $content
      * @param array        $opts
      * @return array<string, mixed>
-     * @throws RandomException
      */
     public function sendVideoSingle(string $sendID, string $recvID, VideoContent $content, array $opts = []): array
     {
@@ -177,7 +168,6 @@ final class MessageService extends AbstractService
      * @param FileContent $content
      * @param array       $opts
      * @return array<string, mixed>
-     * @throws RandomException
      */
     public function sendFileSingle(string $sendID, string $recvID, FileContent $content, array $opts = []): array
     {
@@ -192,7 +182,6 @@ final class MessageService extends AbstractService
      * @param LocationContent $content
      * @param array           $opts
      * @return array<string, mixed>
-     * @throws RandomException
      */
     public function sendLocationSingle(string $sendID, string $recvID, LocationContent $content, array $opts = []): array
     {
@@ -207,7 +196,6 @@ final class MessageService extends AbstractService
      * @param AtContent $content
      * @param array     $opts
      * @return array<string, mixed>
-     * @throws RandomException
      */
     public function sendAtGroup(string $sendID, string $groupID, AtContent $content, array $opts = []): array
     {
@@ -222,7 +210,6 @@ final class MessageService extends AbstractService
      * @param CustomContent $content
      * @param array         $opts
      * @return array<string, mixed>
-     * @throws RandomException
      */
     public function sendCustomSingle(string $sendID, string $recvID, CustomContent $content, array $opts = []): array
     {
@@ -237,7 +224,6 @@ final class MessageService extends AbstractService
      * @param SystemNotificationContent $content
      * @param array                     $opts
      * @return array<string, mixed>
-     * @throws RandomException
      */
     public function sendSystemGroup(string $sendID, string $groupID, SystemNotificationContent $content, array $opts = []): array
     {

@@ -9,6 +9,7 @@ namespace QingzeLab\OpenIM\Message;
 enum SessionType: int
 {
     case SINGLE = 1;// 单聊
-    case GROUP = 2;// 群聊
+    case GROUP = 3;// 群聊
+    case SYSTEM = 4;// 系统通知
 }
 

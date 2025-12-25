@@ -61,15 +61,15 @@ final class GroupService extends AbstractService
      * 邀请用户进群。
      *
      * @param string             $groupId
-     * @param array<int, string> $invitedUserIds
+     * @param array<int, string> $userIds
      * @param string             $reason
      * @return array<string, mixed>
      */
-    public function inviteUserToGroup(string $groupId, array $invitedUserIds, string $reason = ''): array
+    public function inviteUserToGroup(string $groupId, array $userIds, string $reason = ''): array
     {
         $body = [
             'groupID'        => $groupId,
-            'invitedUserIDs' => $invitedUserIds,
+            'invitedUserIDs' => $userIds,
             'reason'         => $reason,
         ];
 

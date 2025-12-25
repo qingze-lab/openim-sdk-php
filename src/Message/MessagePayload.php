@@ -4,7 +4,6 @@ declare(strict_types = 1);
 namespace QingzeLab\OpenIM\Message;
 
 use InvalidArgumentException;
-use Random\RandomException;
 
 /**
  * 消息载荷
@@ -73,12 +72,6 @@ class MessagePayload
      * @var bool
      */
     private bool $notOfflinePush = false;
-
-    /**
-     * 客户端消息 ID 对应字段：`clientMsgID`
-     * @var string|null
-     */
-    private ?string $clientMsgID = null;
 
     /**
      * 扩展字段 对应字段：`ex`
@@ -213,18 +206,6 @@ class MessagePayload
     }
 
     /**
-     * 设置客户端消息 ID
-     *
-     * @param string|null $id 客户端消息 ID（为空时自动生成）
-     * @return self
-     */
-    public function setClientMsgID(?string $id): self
-    {
-        $this->clientMsgID = $id;
-        return $this;
-    }
-
-    /**
      * 设置扩展字段
      *
      * @param string $ex 扩展字段
@@ -275,7 +256,6 @@ class MessagePayload
             ->setSessionType(SessionType::SINGLE)
             ->setIsOnlineOnly((bool) ($opts['isOnlineOnly'] ?? false))
             ->setNotOfflinePush((bool) ($opts['notOfflinePush'] ?? false))
-            ->setClientMsgID(isset($opts['clientMsgID']) ? (string) $opts['clientMsgID'] : null)
             ->setEx((string) ($opts['ex'] ?? ''))
             ->setContent($content);
     }
@@ -306,7 +286,6 @@ class MessagePayload
             ->setSessionType(SessionType::GROUP)
             ->setIsOnlineOnly((bool) ($opts['isOnlineOnly'] ?? false))
             ->setNotOfflinePush((bool) ($opts['notOfflinePush'] ?? false))
-            ->setClientMsgID(isset($opts['clientMsgID']) ? (string) $opts['clientMsgID'] : null)
             ->setEx((string) ($opts['ex'] ?? ''))
             ->setContent($content);
     }
@@ -315,7 +294,6 @@ class MessagePayload
      * 转换为发送接口所需数组。
      *
      * @return array<string, mixed>
-     * @throws RandomException
      */
     public function toArray(): array
     {
@@ -330,9 +308,6 @@ class MessagePayload
         }
         if ($this->content === null) {
             throw new InvalidArgumentException('MessagePayload.content 不能为空');
-        }
-        if ($this->clientMsgID === null || $this->clientMsgID === '') {
-            $this->clientMsgID = bin2hex(random_bytes(8));
         }
         if ($this->sessionType === SessionType::SINGLE) {
             if ($this->recvID === null || $this->recvID === '') {
@@ -360,7 +335,6 @@ class MessagePayload
             'sessionType'      => $this->sessionType->value,
             'isOnlineOnly'     => $this->isOnlineOnly,
             'notOfflinePush'   => $this->notOfflinePush,
-            'clientMsgID'      => $this->clientMsgID,
             'ex'               => $this->ex,
         ];
     }
